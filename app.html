@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>REDLAND V3</title>
+<link rel="stylesheet" href="launcher.css"><link rel="stylesheet" href="voice.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><div class="brand-mark">R</div><div><b>REDLAND</b><small>LAUNCHER · V3</small></div></div>
+    <button class="nav active" data-view="launcher"><span>▶</span> بازی</button>
+    <button class="nav" data-view="mods"><span>⬡</span> مود و ریسورس‌پک</button>
+    <button class="nav" data-view="voice"><span>🎙</span> ویس‌چت</button>
+    <button class="nav" data-view="smp"><span>⚔</span> REDLAND SMP</button>
+    <div class="side-bottom"><i class="online-dot"></i><span>نسخه ۳٫۲٫۰</span></div>
+  </aside>
+  <main class="main">
+
+    <!-- ===== بازی ===== -->
+    <section class="view show" id="view-launcher">
+      <div class="l-hero">
+        <div class="l-bg"><i class="cube c1"></i><i class="cube c2"></i><i class="cube c3"></i><i class="cube c4"></i></div>
+        <div class="l-body">
+          <span class="chip">MINECRAFT LAUNCHER</span>
+          <h1>REDLAND <b>SMP</b></h1>
+          <p>نسخه رو انتخاب کن، اسمت رو بنویس و وارد بازی شو. Java و فایل‌های بازی خودکار نصب می‌شن.</p>
+          <div class="srv"><i class="dot" id="srvDot"></i><div><b>redlandsmp.ir</b><small id="srvStat">در حال بررسی ...</small></div><button class="ghost" id="redlandServer">ورود مستقیم به سرور</button></div>
+        </div>
+      </div>
+      <div class="log-wrap"><button class="text-btn" id="logToggle">▾ گزارش اجرا</button><div id="logBox" class="log" hidden></div></div>
+
+      <div class="playbar">
+        <div class="progress" id="progressArea"><div class="pr-top"><span id="progressText">...</span><b id="progressPct">0%</b></div><div class="pr-track"><i id="progressBar"></i></div></div>
+        <div class="pb-row">
+          <div class="pb-user"><div class="skin" id="skin">R</div><input id="playerName" maxlength="16" placeholder="نام بازیکن" spellcheck="false"></div>
+          <div class="seg" id="accSeg"><label><input type="radio" name="account" value="offline" checked><span>آفلاین</span></label><label><input type="radio" name="account" value="microsoft"><span>پریمیوم</span></label></div>
+          <select id="versionSelect" class="pb-sel"></select>
+          <select id="loader" class="pb-sel sm"><option value="vanilla">Vanilla</option><option value="fabric">Fabric</option></select>
+          <button class="icon-btn" id="openSettings" title="تنظیمات">⚙</button>
+          <button class="play" id="playBtn">▶ بازی</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== مود ===== -->
+    <section class="view" id="view-mods">
+      <div class="m-top">
+        <div class="tabs" id="mTabs"><button class="on" data-t="mod">مودها</button><button data-t="resourcepack">ریسورس‌پک</button><button data-t="shader">شیدر</button></div>
+        <div class="seg2" id="mMode"><button class="on" data-m="lib">کتابخانه</button><button data-m="web">سایت Modrinth</button><button data-m="mine">نصب‌شده‌ها</button></div>
+      </div>
+      <div class="m-filters" id="mFilters">
+        <input id="mQuery" placeholder="جستجو ... (مثلاً sodium)">
+        <select id="mVer" title="نسخه ماینکرفت"></select>
+        <select id="mLoader" title="لودر"><option value="fabric">Fabric</option><option value="forge">Forge</option><option value="neoforge">NeoForge</option><option value="quilt">Quilt</option></select>
+        <button class="primary" id="mSearch">جستجو</button>
+      </div>
+      <div class="m-target" id="mTarget"></div>
+      <div id="mLib"><div id="mGrid" class="m-grid"></div><div class="center"><button class="ghost" id="mMore" hidden>نمایش بیشتر</button></div></div>
+      <div id="mWeb" hidden>
+        <div class="web-bar"><button class="ghost" id="wBack">→</button><button class="ghost" id="wFwd">←</button><button class="ghost" id="wReload">⟳</button><button class="ghost" id="wFilter">اعمال فیلتر نسخه</button><button class="ghost" id="wExt">باز کردن در مرورگر</button><small>روی دکمه Download در سایت بزن؛ فایل خودکار توی .minecraft نصب می‌شه.</small></div>
+        <div id="wHost" class="web-host"></div>
+      </div>
+      <div id="mMine" hidden>
+        <div id="mInstalled" class="inst-list"></div>
+        <div class="row-btns"><button class="ghost" id="mAddFile">افزودن فایل از کامپیوتر</button><button class="ghost" id="mOpen">باز کردن پوشه</button></div>
+      </div>
+    </section>
+
+    <!-- ===== ویس‌چت ===== -->
+    <section class="view" id="view-voice">
+      <div id="vLobby">
+        <div class="vl-hero"><div><span class="chip">VOICE CHAT</span><h2>ویس‌چت ردلند</h2><p>گروه خصوصی با کد بساز یا وارد یک گروه عمومی شو. میکروفون، اشتراک صفحه و چت همراهته.</p></div><div class="vl-ico">🎙</div></div>
+        <div class="vl-grid">
+          <div class="panel">
+            <h3>پروفایل ویس</h3>
+            <div class="f"><label>نام نمایشی</label><input id="vName" maxlength="20" placeholder="اسم تو"></div>
+            <div class="f"><label>میکروفون</label><select id="vMicLobby"></select></div>
+            <h3 style="margin-top:20px">گروه خصوصی</h3>
+            <div class="inline"><input id="vCode" maxlength="12" placeholder="کد گروه" dir="ltr" style="text-transform:uppercase;letter-spacing:3px;text-align:center"><button class="primary" id="vJoinCode">ورود</button></div>
+            <button class="ghost wide" id="vCreatePriv" style="margin-top:10px">+ ساخت گروه خصوصی جدید</button>
+          </div>
+          <div class="panel">
+            <h3>گروه‌های عمومی</h3>
+            <div id="vPublicList" class="pub-list"></div>
+            <div class="inline" style="margin-top:14px"><input id="vPubName" maxlength="24" placeholder="اسم گروه عمومی جدید"><button class="ghost" id="vCreatePub">ساخت</button></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="vRoom" class="vr" hidden>
+        <div class="vr-top">
+          <div><span class="eyebrow" id="vRoomType"></span><h3 id="vRoomName"></h3></div>
+          <div class="vr-meta"><span class="pill" id="vTimer">00:00</span><span class="pill" id="vCount"></span><button class="pill btn" id="vCopy"><span id="vRoomCode"></span> ⧉</button></div>
+        </div>
+        <div class="vr-stage" id="vStage">
+          <div class="vr-main">
+            <div id="vScreens" class="v-screens"></div>
+            <div id="vPeers" class="v-peers"></div>
+            <div class="v-alone" id="vAlone">منتظر ورود بقیه هستی ... کد گروه رو برای دوستانت بفرست.</div>
+          </div>
+          <aside class="vr-side" id="vSide" hidden>
+            <div class="side-h"><b>چت گروه</b><button class="x" id="vChatClose">×</button></div>
+            <div id="vChat" class="chat"></div>
+            <div class="emojis" id="vEmojis"></div>
+            <div class="chat-in"><input id="vChatIn" maxlength="400" placeholder="پیام ..."><button class="primary" id="vChatSend">➤</button></div>
+          </aside>
+        </div>
+        <div class="vr-bar">
+          <button class="vb" id="vMute"><span>🎙</span><small>میکروفون</small></button>
+          <button class="vb" id="vDeaf"><span>🎧</span><small>صدا</small></button>
+          <button class="vb" id="vShare"><span>🖥</span><small>اشتراک صفحه</small></button>
+          <button class="vb" id="vHand"><span>✋</span><small>دست</small></button>
+          <div class="pop-wrap"><button class="vb" id="vReactBtn"><span>😀</span><small>واکنش</small></button><div class="pop react" id="vReact" hidden></div></div>
+          <button class="vb" id="vChatBtn"><span>💬</span><small>چت</small><i class="badge" id="vBadge" hidden>0</i></button>
+          <div class="pop-wrap"><button class="vb" id="vSetBtn"><span>⚙</span><small>تنظیمات</small></button>
+            <div class="pop set" id="vSet" hidden>
+              <div class="f"><label>میکروفون</label><select id="vMic"></select></div>
+              <div class="f"><label>خروجی صدا</label><select id="vSpk"></select></div>
+              <label class="chk"><input type="checkbox" id="vNS" checked> حذف نویز و اکو</label>
+              <div id="vLeaderTools" hidden><button class="ghost wide" id="vMuteAll">بی‌صدا کردن همه</button><button class="ghost wide" id="vUnmuteAll" style="margin-top:6px">آزاد کردن همه</button></div>
+            </div></div>
+          <button class="vb leave" id="vLeave"><span>📞</span><small>خروج</small></button>
+        </div>
+      </div>
+      <div id="vMsg" class="result-line"></div>
+    </section>
+
+    <section class="view" id="view-smp"><div class="smp-frame"><iframe src="smp.html" title="REDLAND SMP"></iframe></div></section>
+  </main>
+</div>
+
+<!-- تنظیمات -->
+<div class="modal" id="setModal" hidden><div class="modal-card">
+  <div class="side-h"><b>تنظیمات لانچر</b><button class="x" id="setClose">×</button></div>
+  <div class="f"><label>حافظه RAM: <b id="ramValue">4</b> GB</label><input id="ram" type="range" min="2" max="16" value="4"></div>
+  <div class="f"><label>مسیر Java <small>خالی = دانلود خودکار نسخه‌ی مناسب</small></label><div class="inline"><input id="javaPath" readonly placeholder="خودکار"><button class="ghost" id="pickJava">انتخاب</button><button class="ghost" id="clearJava">×</button></div></div>
+  <div class="f"><label>ورود مستقیم به سرور <small>اختیاری</small></label><input id="server" dir="ltr" placeholder="redlandsmp.ir"></div>
+  <label class="chk"><input type="checkbox" id="showSnap"> نمایش اسنپ‌شات‌ها</label>
+  <div class="note" id="authNote"></div>
+  <button class="ghost wide" id="msLogin">ورود با حساب Microsoft ↗</button>
+  <h4>پروفایل‌ها</h4><div id="profileList" class="inst-list"></div>
+  <div class="row-btns"><button class="ghost" id="saveProfile">+ ذخیره‌ی تنظیمات فعلی</button><button class="ghost" id="openRoot">باز کردن پوشه .minecraft</button></div>
+  <div class="mono" id="rootPath"></div>
+</div></div>
+
+<!-- انتخاب صفحه -->
+<div class="modal" id="pickModal" hidden><div class="modal-card wide">
+  <div class="side-h"><b>کدام صفحه را به اشتراک بگذارم؟</b><button class="x" id="pickClose">×</button></div>
+  <div id="pickGrid" class="pick-grid"></div>
+  <label class="chk"><input type="checkbox" id="pickAudio"> اشتراک صدای سیستم (با هدفون استفاده کن تا اکو نشه)</label>
+</div></div>
+
+<div class="toast" id="toast"></div>
+<script src="node_modules/@supabase/supabase-js/dist/umd/supabase.js"></script>
+<script src="launcher.js"></script>
+<script src="mods.js"></script>
+<script src="voice.js"></script>
+</body></html>
