@@ -22,7 +22,7 @@ jobs:
       - name: Check project files
         shell: pwsh
         run: |
-          foreach ($f in "package.json","main.js","preload.js","app.html","launcher.js","launcher.css","account.js","mods.js","voice.js","voice.css","smp.html","icon.ico","icon.png") {
+          foreach ($f in "package.json","main.js","launchfix.js","preload.js","app.html","launcher.js","launcher.css","account.js","mods.js","voice.js","voice.css","smp.html","icon.ico","icon.png") {
             if (!(Test-Path $f)) { throw "Missing required file: $f" }
           }
 
