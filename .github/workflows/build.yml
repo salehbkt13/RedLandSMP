@@ -39,7 +39,7 @@ jobs:
         run: |
           if (!(Test-Path "dist/REDLAND-V3-Setup.exe")) { Get-ChildItem dist; throw "Installer was not generated." }
 
-      - name: Create SHA-256 checksum
+      - name: Create SHA-256 checksum1
         shell: pwsh
         run: |
           $h = (Get-FileHash "dist/REDLAND-V3-Setup.exe" -Algorithm SHA256).Hash.ToLower()
