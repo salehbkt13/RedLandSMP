@@ -98,6 +98,7 @@ ipcMain.handle('launcher:pickJava', async () => {
   const r = await dialog.showOpenDialog(win, { title: 'انتخاب Java', properties: ['openFile'], filters: process.platform === 'win32' ? [{ name: 'Java', extensions: ['exe'] }] : [] });
   return r.canceled ? null : r.filePaths[0];
 });
+ipcMain.handle('app:openExternal', (_e, u) => { if (/^https:\/\/(redlandsmp\.ir|github\.com\/salehbkt13)\b/i.test(String(u))) shell.openExternal(u); return true; });
 ipcMain.handle('launcher:storage', () => ({ root, platform: process.platform, totalGB: Math.floor(os.totalmem() / 1073741824) }));
 ipcMain.handle('launcher:openFolder', async (_e, kind) => { const d = kind ? path.join(root, sub(kind)) : root; fs.mkdirSync(d, { recursive: true }); await shell.openPath(d); return d; });
 
@@ -243,6 +244,91 @@ function offlineAuth(name) {
   return { access_token: uuid, client_token: uuid, uuid, name, user_properties: '{}', meta: { type: 'mojang', demo: false } };
 }
 
+
+/* ---------- REDLAND Boost (افزایش FPS) ---------- */
+const BOOST_MODS = [['sodium', 'sodium'], ['lithium', 'lithium'], ['ferrite-core', 'ferritecore'], ['immediatelyfast', 'immediatelyfast'], ['entityculling', 'entityculling'], ['modernfix', 'modernfix']];
+const AIKAR = ['-XX:+UseG1GC', '-XX:+ParallelRefProcEnabled', '-XX:MaxGCPauseMillis=200', '-XX:+UnlockExperimentalVMOptions', '-XX:+DisableExplicitGC', '-XX:G1NewSizePercent=30', '-XX:G1MaxNewSizePercent=40', '-XX:G1HeapRegionSize=8M', '-XX:G1ReservePercent=20', '-XX:G1HeapWastePercent=5', '-XX:G1MixedGCCountTarget=4', '-XX:InitiatingHeapOccupancyPercent=15', '-XX:G1MixedGCLiveThresholdPercent=90', '-XX:G1RSetUpdatingPauseTimePercent=5', '-XX:SurvivorRatio=32', '-XX:+PerfDisableSharedMem', '-XX:MaxTenuringThreshold=1'];
+const PRESETS = {
+  low:  { rd: 6,  sd: 5,  particles: 2, fast: true,  shadows: 'false', blend: 0, ao: false, clouds: 'false', scale: '0.5' },
+  mid:  { rd: 10, sd: 8,  particles: 1, fast: true,  shadows: 'false', blend: 1, ao: true,  clouds: null,    scale: '0.75' },
+  high: { rd: 12, sd: 10, particles: 1, fast: false, shadows: 'true',  blend: 2, ao: true,  clouds: null,    scale: '1.0' }
+};
+const norm = x => String(x).toLowerCase().replace(/[^a-z0-9]/g, '');
+function applyOptions(preset) {
+  const f = path.join(root, 'options.txt');
+  if (!fs.existsSync(f)) return { ok: false, why: 'فایل options.txt هنوز ساخته نشده؛ یک‌بار بازی را اجرا و ببند، بعد دوباره Boost را بزن.' };
+  const bak = f + '.redland-backup'; if (!fs.existsSync(bak)) fs.copyFileSync(f, bak);
+  const P = PRESETS[preset] || PRESETS.mid, raw = fs.readFileSync(f, 'utf8'), lines = raw.split(/\r?\n/), idx = new Map();
+  lines.forEach((l, i) => { const k = l.indexOf(':'); if (k > 0) idx.set(l.slice(0, k), i); });
+  const get = k => idx.has(k) ? lines[idx.get(k)].slice(k.length + 1) : null;
+  const set = (k, v, create) => { if (idx.has(k)) { const q = /^".*"$/.test(get(k)); lines[idx.get(k)] = k + ':' + (q ? '"' + v + '"' : v); } else if (create) { idx.set(k, lines.length); lines.push(k + ':' + v); } };
+  set('renderDistance', P.rd, true); if (idx.has('simulationDistance')) set('simulationDistance', P.sd);
+  set('maxFps', '260', true); set('enableVsync', 'false', true);
+  if (P.fast) {
+    if (idx.has('graphicsMode')) set('graphicsMode', /^"?\d"?$/.test(get('graphicsMode')) ? '0' : 'fast');
+    else if (idx.has('fancyGraphics')) set('fancyGraphics', 'false');
+  }
+  if (idx.has('particles')) set('particles', /^"?\d"?$/.test(get('particles')) ? String(P.particles) : (P.particles === 2 ? 'minimal' : 'decreased'));
+  if (idx.has('entityShadows')) set('entityShadows', P.shadows);
+  if (idx.has('biomeBlendRadius')) set('biomeBlendRadius', P.blend);
+  if (idx.has('ao')) set('ao', /^"?(true|false)"?$/.test(get('ao')) ? String(P.ao) : (P.ao ? '2' : '0'));
+  if (P.clouds && idx.has('renderClouds') && /^"?(true|false|fast)"?$/.test(get('renderClouds'))) set('renderClouds', P.clouds);
+  if (idx.has('entityDistanceScaling')) set('entityDistanceScaling', P.scale);
+  const out = lines.join('\n'); if (out !== raw) fs.writeFileSync(f, out);
+  return { ok: true };
+}
+async function boostModVersion(slug, mc) {
+  const q = 'game_versions=' + encodeURIComponent(JSON.stringify([mc])) + '&loaders=' + encodeURIComponent(JSON.stringify(['fabric']));
+  const vs = await getJSON(`${MR}/project/${slug}/version?${q}`);
+  return vs[0] || null;
+}
+async function ensureBoostMods(mc) {
+  const dir = path.join(root, 'redland-boost', mc); fs.mkdirSync(dir, { recursive: true });
+  const modsDir = path.join(root, 'mods');
+  const have = () => [...(fs.existsSync(modsDir) ? fs.readdirSync(modsDir) : []), ...fs.readdirSync(dir)].map(norm).join('|');
+  const added = [];
+  let n = 0;
+  for (const [slug, token] of BOOST_MODS) {
+    n++; send('launcher:progress', { label: `آماده‌سازی مودهای عملکرد (${n}/${BOOST_MODS.length}) ...`, pct: Math.round(n / BOOST_MODS.length * 100) });
+    if (have().includes(token)) continue;
+    try {
+      const v = await boostModVersion(slug, mc); if (!v) continue;
+      const f = v.files.find(x => x.primary) || v.files[0];
+      await downloadTo(f.url, path.join(dir, path.basename(f.filename))); added.push(f.filename);
+      for (const d of v.dependencies || []) {
+        if (d.dependency_type !== 'required' || !d.project_id) continue;
+        try {
+          const pr = await getJSON(`${MR}/project/${d.project_id}`); const tk = norm(pr.slug);
+          if (have().includes(tk)) continue;
+          const dv = await boostModVersion(pr.slug, mc); if (!dv) continue;
+          const df = dv.files.find(x => x.primary) || dv.files[0];
+          await downloadTo(df.url, path.join(dir, path.basename(df.filename)));
+        } catch {}
+      }
+    } catch (e) { send('launcher:log', `Boost: ${slug} برای ${mc} نصب نشد (${e.message})`); }
+  }
+  return fs.readdirSync(dir).filter(x => x.endsWith('.jar')).map(x => path.join(dir, x));
+}
+function setGpuPref(javaPath) {
+  if (process.platform !== 'win32') return;
+  for (const p of new Set([javaPath, javaPath.replace(/javaw\.exe$/i, 'java.exe')]))
+    try { execFile('reg', ['add', 'HKCU\\Software\\Microsoft\\DirectX\\UserGpuPreferences', '/v', p, '/t', 'REG_SZ', '/d', 'GpuPreference=2;', '/f'], { windowsHide: true }, () => {}); } catch {}
+}
+ipcMain.handle('boost:system', async () => {
+  let gpu = 'نامشخص';
+  try { const g = await app.getGPUInfo('basic'); const d = (g.gpuDevice || []).find(x => x.active) || (g.gpuDevice || [])[0]; if (d) { const v = { 0x10de: 'NVIDIA', 0x1002: 'AMD', 0x8086: 'Intel' }[d.vendorId] || ('0x' + Number(d.vendorId).toString(16)); gpu = v + (g.auxAttributes && g.auxAttributes.glRenderer ? ' · ' + g.auxAttributes.glRenderer : ''); } } catch {}
+  const cores = os.cpus().length, ram = Math.round(os.totalmem() / 1073741824), discrete = /NVIDIA|AMD/.test(gpu);
+  const rec = cores >= 8 && ram >= 16 && discrete ? 'high' : (cores >= 4 && ram >= 8 ? 'mid' : 'low');
+  const f = path.join(root, 'options.txt');
+  return { cores, ram, gpu, rec, hasOptions: fs.existsSync(f), hasBackup: fs.existsSync(f + '.redland-backup') };
+});
+ipcMain.handle('boost:apply', (_e, preset) => applyOptions(preset));
+ipcMain.handle('boost:restore', () => {
+  const f = path.join(root, 'options.txt'), bak = f + '.redland-backup';
+  if (!fs.existsSync(bak)) return { ok: false, why: 'نسخه پشتیبانی پیدا نشد.' };
+  fs.copyFileSync(bak, f); return { ok: true };
+});
+
 /* ---------- اجرا ---------- */
 ipcMain.handle('launcher:launch', async (_e, d) => {
   if (running) throw new Error('بازی در حال اجراست.');
@@ -258,8 +344,10 @@ ipcMain.handle('launcher:launch', async (_e, d) => {
     fs.mkdirSync(root, { recursive: true });
 
     const info = describe(version), ver = {};
+    const boostOn = !!(d.boost && d.boost.on);
+    const wantFabric = d.loader === 'fabric' || (boostOn && !info.custom);       // Boost روی نسخه‌ی ساده خودش Fabric می‌گذارد
     if (info.custom) { ver.number = info.mc; ver.custom = version; }            // Forge / Fabric / NeoForge نصب‌شده
-    else if (d.loader === 'fabric') { ver.number = version; ver.custom = await ensureFabric(version); info.mc = version; }
+    else if (wantFabric) { ver.number = version; ver.custom = await ensureFabric(version); info.mc = version; info.loader = 'fabric'; }
     else ver.number = version;
     ver.type = /^\d+(\.\d+)+$/.test(ver.number) ? 'release' : 'snapshot';
 
@@ -271,11 +359,22 @@ ipcMain.handle('launcher:launch', async (_e, d) => {
     launcher.on('progress', e => send('launcher:progress', e));
     launcher.on('download-status', e => send('launcher:dl', e));
     launcher.on('close', code => { running = false; send('launcher:closed', code); });
-    const opts = { authorization, root, javaPath, version: ver, memory: { max: `${ram}G`, min: '1G' }, customArgs: ['-Dfile.encoding=UTF-8'] };
+    const customArgs = ['-Dfile.encoding=UTF-8'];
+    if (boostOn) {
+      let preset = d.boost.preset; if (!PRESETS[preset]) preset = 'mid';
+      customArgs.push(...AIKAR);
+      const r = applyOptions(preset); send('launcher:log', 'Boost: ' + (r.ok ? 'تنظیمات گرافیک بهینه شد (' + preset + ')' : r.why));
+      if (info.loader === 'fabric') {
+        try { const jars = await ensureBoostMods(info.mc); if (jars.length) { customArgs.push('-Dfabric.addMods=' + jars.join(path.delimiter)); send('launcher:log', `Boost: ${jars.length} مود عملکرد فعال شد`); } } catch (e) { send('launcher:log', 'Boost mods: ' + e.message); }
+      } else send('launcher:log', 'Boost: این نسخه Fabric نیست؛ فقط تنظیمات بازی و Java بهینه شد.');
+      setGpuPref(javaPath);
+    }
+    const opts = { authorization, root, javaPath, version: ver, memory: { max: `${ram}G`, min: boostOn ? `${Math.max(2, Math.floor(ram / 2))}G` : '1G' }, customArgs };
     if (d.server) { const [host, port] = String(d.server).split(':'); opts.server = { host, port: port || '25565' }; }
     send('launcher:status', `آماده‌سازی ${version} ...`);
     const proc = await launcher.launch(opts);
     if (!proc) throw new Error('اجرای بازی ناموفق بود؛ گزارش اجرا را ببین.');
+    if (boostOn) { try { os.setPriority(proc.pid, os.constants.priority.PRIORITY_HIGH); } catch {} }
     send('launcher:status', 'بازی در حال اجراست ✅');
     return { started: true };
   } catch (e) { running = false; throw e; }

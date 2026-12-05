@@ -114,3 +114,19 @@ input[type=range]{accent-color:var(--red);width:100%}
 .web-host{height:calc(100vh - 230px);border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}
 .web-host webview{width:100%;height:100%;display:flex}
 [hidden]{display:none!important}
+
+/* ---- حساب و Boost ---- */
+.pb-user{cursor:default}.pb-user.empty{cursor:pointer;border-color:#74343c}.pb-user.empty input{cursor:pointer}
+.pb-user input{direction:ltr;text-align:left}.pb-user .lock{font-size:12px;opacity:.7}
+.skin.big{width:52px;height:52px;font-size:22px;border-radius:14px;flex-shrink:0}
+.acct-card{display:flex;align-items:center;gap:12px;background:#1a1a22;border:1px solid #2d2d37;border-radius:14px;padding:12px;margin:8px 0}
+.acct-info{flex:1;min-width:0}.acct-info b{display:block;font-size:16px;letter-spacing:.5px}.acct-info small{color:#8f8c98;font-size:11px}
+.acct-set{background:#1a1a22;border:1px dashed #74343c;border-radius:12px;padding:12px;margin:8px 0}
+.boost{margin-top:20px;border:1px solid #5a2a32;border-radius:16px;padding:16px;background:linear-gradient(160deg,#2a1219,#15121a)}
+.b-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.b-head b{font-size:15px}.b-head small{display:block;color:#a79aa1;font-size:10px}
+.b-state{font-size:11px;padding:5px 10px;border-radius:20px;background:#22222b;color:#999}.b-state.on{background:#1f3b2c;color:#6edba3}
+.b-sys{font-size:10px;line-height:1.9;color:#b3acb2;background:#0e0e13;border-radius:9px;padding:9px 11px;margin-bottom:12px;direction:ltr;text-align:left}
+.boost-btn{width:100%;height:52px;border:0;border-radius:13px;background:linear-gradient(100deg,#ff7a3c,#e8334a);color:#fff;font:900 15px Vazirmatn;cursor:pointer;box-shadow:0 8px 26px #e8334a55;transition:.18s}
+.boost-btn:hover{filter:brightness(1.1)}.boost-btn.on{background:linear-gradient(100deg,#1f8f5a,#2fbf7c);box-shadow:0 8px 26px #2fbf7c44}
+.play.boosted::after{content:" 🚀"}
+.modal-card .tabs{margin-bottom:14px}

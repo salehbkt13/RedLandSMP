@@ -33,7 +33,7 @@
       <div class="playbar">
         <div class="progress" id="progressArea"><div class="pr-top"><span id="progressText">...</span><b id="progressPct">0%</b></div><div class="pr-track"><i id="progressBar"></i></div></div>
         <div class="pb-row">
-          <div class="pb-user"><div class="skin" id="skin">R</div><input id="playerName" maxlength="16" placeholder="نام بازیکن" spellcheck="false"></div>
+          <div class="pb-user" id="pbUser" title="نام بازیکن از حساب ردلند می‌آید"><div class="skin" id="skin">R</div><input id="playerName" readonly placeholder="ورود به حساب ردلند" spellcheck="false"><span class="lock" id="pbLock">🔒</span></div>
           <div class="seg" id="accSeg"><label><input type="radio" name="account" value="offline" checked><span>آفلاین</span></label><label><input type="radio" name="account" value="microsoft"><span>پریمیوم</span></label></div>
           <select id="versionSelect" class="pb-sel"></select>
           <select id="loader" class="pb-sel sm"><option value="vanilla">Vanilla</option><option value="fabric">Fabric</option></select>
@@ -76,6 +76,7 @@
             <h3>پروفایل ویس</h3>
             <div class="f"><label>نام نمایشی</label><input id="vName" maxlength="20" placeholder="اسم تو"></div>
             <div class="f"><label>میکروفون</label><select id="vMicLobby"></select></div>
+            <button class="ghost wide" id="vTestLobby">🔍 تست اتصال ویس</button><div class="note" id="vTestOutLobby"></div>
             <h3 style="margin-top:20px">گروه خصوصی</h3>
             <div class="inline"><input id="vCode" maxlength="12" placeholder="کد گروه" dir="ltr" style="text-transform:uppercase;letter-spacing:3px;text-align:center"><button class="primary" id="vJoinCode">ورود</button></div>
             <button class="ghost wide" id="vCreatePriv" style="margin-top:10px">+ ساخت گروه خصوصی جدید</button>
@@ -97,6 +98,7 @@
           <div class="vr-main">
             <div id="vScreens" class="v-screens"></div>
             <div id="vPeers" class="v-peers"></div>
+            <button class="audio-banner" id="vAudioBanner" hidden>🔊 صدا بسته است؛ برای شنیدن دیگران اینجا کلیک کن</button>
             <div class="v-alone" id="vAlone">منتظر ورود بقیه هستی ... کد گروه رو برای دوستانت بفرست.</div>
           </div>
           <aside class="vr-side" id="vSide" hidden>
@@ -117,7 +119,10 @@
             <div class="pop set" id="vSet" hidden>
               <div class="f"><label>میکروفون</label><select id="vMic"></select></div>
               <div class="f"><label>خروجی صدا</label><select id="vSpk"></select></div>
+              <div class="meter" title="سطح میکروفون"><i id="vLevel"></i></div>
               <label class="chk"><input type="checkbox" id="vNS" checked> حذف نویز و اکو</label>
+              <div class="f"><label>سرور TURN (اختیاری)</label><input id="vTurn" dir="ltr" placeholder="turn:host:3478|user|pass"></div>
+              <button class="ghost wide" id="vTest">🔍 تست اتصال</button><div class="note" id="vTestOut"></div>
               <div id="vLeaderTools" hidden><button class="ghost wide" id="vMuteAll">بی‌صدا کردن همه</button><button class="ghost wide" id="vUnmuteAll" style="margin-top:6px">آزاد کردن همه</button></div>
             </div></div>
           <button class="vb leave" id="vLeave"><span>📞</span><small>خروج</small></button>
@@ -132,16 +137,44 @@
 
 <!-- تنظیمات -->
 <div class="modal" id="setModal" hidden><div class="modal-card">
-  <div class="side-h"><b>تنظیمات لانچر</b><button class="x" id="setClose">×</button></div>
-  <div class="f"><label>حافظه RAM: <b id="ramValue">4</b> GB</label><input id="ram" type="range" min="2" max="16" value="4"></div>
-  <div class="f"><label>مسیر Java <small>خالی = دانلود خودکار نسخه‌ی مناسب</small></label><div class="inline"><input id="javaPath" readonly placeholder="خودکار"><button class="ghost" id="pickJava">انتخاب</button><button class="ghost" id="clearJava">×</button></div></div>
-  <div class="f"><label>ورود مستقیم به سرور <small>اختیاری</small></label><input id="server" dir="ltr" placeholder="redlandsmp.ir"></div>
-  <label class="chk"><input type="checkbox" id="showSnap"> نمایش اسنپ‌شات‌ها</label>
-  <div class="note" id="authNote"></div>
-  <button class="ghost wide" id="msLogin">ورود با حساب Microsoft ↗</button>
-  <h4>پروفایل‌ها</h4><div id="profileList" class="inst-list"></div>
-  <div class="row-btns"><button class="ghost" id="saveProfile">+ ذخیره‌ی تنظیمات فعلی</button><button class="ghost" id="openRoot">باز کردن پوشه .minecraft</button></div>
-  <div class="mono" id="rootPath"></div>
+  <div class="side-h"><b>تنظیمات</b><button class="x" id="setClose">×</button></div>
+  <div class="tabs" id="setTabs"><button class="on" data-p="rl">REDLAND</button><button data-p="gen">عمومی</button></div>
+
+  <div id="pane-rl">
+    <div id="acctOut">
+      <h4>ورود به حساب ردلند</h4>
+      <p class="note">همان ایمیل و رمز سایت. نام ماینکرفتی که موقع ثبت‌نام در سایت نوشتی، خودکار نام بازیکن لانچر می‌شود و بازی، ویس‌چت و تنظیمات بر اساس همین حساب ذخیره می‌شوند.</p>
+      <div class="f"><label>ایمیل</label><input id="acEmail" type="email" dir="ltr" autocomplete="username" placeholder="you@example.com"></div>
+      <div class="f"><label>رمز عبور</label><input id="acPass" type="password" dir="ltr" autocomplete="current-password"></div>
+      <div class="inline"><button class="primary" id="acLogin">ورود</button><button class="ghost" id="acSignup">ثبت‌نام در سایت ↗</button></div>
+    </div>
+    <div id="acctIn" hidden>
+      <div class="acct-card"><div class="skin big" id="acAv">R</div><div class="acct-info"><b id="acName" dir="ltr">—</b><small id="acMail" dir="ltr"></small></div><button class="ghost sm" id="acLogout">خروج</button></div>
+      <div class="acct-set" id="acSetBox" hidden><div class="note">نام ماینکرفت برای این حساب ثبت نشده. نامی که می‌خواهی در بازی داشته باشی را بنویس (بعد از ثبت قابل تغییر نیست).</div><div class="inline"><input id="acSetName" maxlength="16" dir="ltr" placeholder="مثلاً xdsaleh" spellcheck="false"><button class="primary" id="acSetBtn">ثبت نام</button></div></div>
+    </div>
+    <div class="note" id="acMsg"></div>
+
+    <div class="boost" id="boostBox">
+      <div class="b-head"><div><b>🚀 REDLAND Boost</b><small>افزایش FPS با یک دکمه</small></div><span class="b-state" id="boostState">خاموش</span></div>
+      <div class="b-sys" id="boostSys">در حال بررسی سیستم ...</div>
+      <div class="f"><label>پروفایل سیستم</label><select id="boostPreset"><option value="auto">خودکار (پیشنهادی)</option><option value="low">ضعیف — حداکثر FPS</option><option value="mid">متوسط</option><option value="high">قوی</option></select></div>
+      <button class="boost-btn" id="boostBtn">🚀 فعال‌سازی Boost</button>
+      <div class="note">با روشن بودن Boost موقع اجرا: مودهای Sodium، Lithium، FerriteCore، ImmediatelyFast، EntityCulling و ModernFix جداگانه و بدون دست‌زدن به پوشه mods اضافه می‌شوند (فقط Fabric)، تنظیمات گرافیک (فاصله دید، ذرات، VSync، سقف FPS) بهینه می‌شود، Java با پرچم‌های سریع‌تر اجرا می‌شود و ویندوز کارت گرافیک قوی‌تر را انتخاب می‌کند. FPS واقعی به سخت‌افزار تو بستگی دارد؛ با F3 در بازی ببین.</div>
+      <button class="ghost wide" id="boostRestore">برگرداندن تنظیمات گرافیک قبلی</button>
+    </div>
+  </div>
+
+  <div id="pane-gen" hidden>
+    <div class="f"><label>حافظه RAM: <b id="ramValue">4</b> GB</label><input id="ram" type="range" min="2" max="16" value="4"></div>
+    <div class="f"><label>مسیر Java <small>خالی = دانلود خودکار نسخه‌ی مناسب</small></label><div class="inline"><input id="javaPath" readonly placeholder="خودکار"><button class="ghost" id="pickJava">انتخاب</button><button class="ghost" id="clearJava">×</button></div></div>
+    <div class="f"><label>ورود مستقیم به سرور <small>اختیاری</small></label><input id="server" dir="ltr" placeholder="redlandsmp.ir"></div>
+    <label class="chk"><input type="checkbox" id="showSnap"> نمایش اسنپ‌شات‌ها</label>
+    <div class="note" id="authNote"></div>
+    <button class="ghost wide" id="msLogin">ورود با حساب Microsoft ↗</button>
+    <h4>پروفایل‌ها</h4><div id="profileList" class="inst-list"></div>
+    <div class="row-btns"><button class="ghost" id="saveProfile">+ ذخیره‌ی تنظیمات فعلی</button><button class="ghost" id="openRoot">باز کردن پوشه .minecraft</button></div>
+    <div class="mono" id="rootPath"></div>
+  </div>
 </div></div>
 
 <!-- انتخاب صفحه -->
@@ -153,6 +186,7 @@
 
 <div class="toast" id="toast"></div>
 <script src="node_modules/@supabase/supabase-js/dist/umd/supabase.js"></script>
+<script src="account.js"></script>
 <script src="launcher.js"></script>
 <script src="mods.js"></script>
 <script src="voice.js"></script>

@@ -1,7 +1,7 @@
 {
   "name": "redland-v3",
   "productName": "REDLAND V3",
-  "version": "3.2.0",
+  "version": "3.3.0",
   "description": "REDLAND SMP - Minecraft Launcher + Voice Chat",
   "author": "REDLAND SMP",
   "license": "UNLICENSED",
@@ -24,7 +24,7 @@
     "productName": "REDLAND V3",
     "files": [
       "main.js", "preload.js", "app.html", "smp.html",
-      "launcher.css", "launcher.js", "mods.js", "voice.js", "voice.css",
+      "launcher.css", "account.js", "launcher.js", "mods.js", "voice.js", "voice.css",
       "icon.ico", "icon.png"
     ],
     "win": { "target": "nsis", "icon": "icon.ico" },

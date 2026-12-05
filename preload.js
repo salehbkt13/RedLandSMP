@@ -9,6 +9,8 @@ contextBridge.exposeInMainWorld('redland', {
   launch: inv('launcher:launch'), storage: inv('launcher:storage'), openFolder: inv('launcher:openFolder'),
   installFiles: inv('launcher:installFiles'), listFiles: inv('launcher:listFiles'), removeFile: inv('launcher:removeFile'), toggleFile: inv('launcher:toggleFile'),
   modSearch: inv('mods:search'), modInstall: inv('mods:install'), setWebType: inv('mods:setWebType'),
+  boostSystem: inv('boost:system'), boostApply: inv('boost:apply'), boostRestore: inv('boost:restore'),
+  openExternal: u => ipcRenderer.invoke('app:openExternal', u),
   pickResult: p => ipcRenderer.send('voice:picked', p),
   on: (ch, fn) => { if (events.includes(ch)) ipcRenderer.on(ch, (_e, d) => fn(d)); }
 });
