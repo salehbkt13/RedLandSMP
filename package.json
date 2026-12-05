@@ -23,7 +23,7 @@
     "appId": "ir.redlandsmp.v3",
     "productName": "REDLAND V3",
     "files": [
-      "main.js", "preload.js", "app.html", "smp.html",
+      "main.js", "launchfix.js", "preload.js", "app.html", "smp.html",
       "launcher.css", "account.js", "launcher.js", "mods.js", "voice.js", "voice.css",
       "icon.ico", "icon.png"
     ],

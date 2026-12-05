@@ -6,6 +6,7 @@ const crypto = require('crypto');
 const { execFile } = require('child_process');
 const { Client } = require('minecraft-launcher-core');
 const { Auth } = require('msmc');
+const { fixGameArgs } = require('./launchfix');
 
 app.setAppUserModelId('ir.redlandsmp.launcher');
 if (!app.requestSingleInstanceLock()) app.quit();
@@ -356,6 +357,7 @@ ipcMain.handle('launcher:launch', async (_e, d) => {
     const launcher = new Client();
     launcher.on('debug', e => send('launcher:log', String(e)));
     launcher.on('data', e => send('launcher:log', String(e)));
+    launcher.on('arguments', args => { try { fixGameArgs(args, { name: authorization.name, auth: authorization, root, number: ver.number, custom: ver.custom, type: ver.type }, m => send('launcher:log', m)); } catch (e) { send('launcher:log', 'بررسی آرگومان‌ها: ' + e.message); } });
     launcher.on('progress', e => send('launcher:progress', e));
     launcher.on('download-status', e => send('launcher:dl', e));
     launcher.on('close', code => { running = false; send('launcher:closed', code); });
